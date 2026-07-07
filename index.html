@@ -2,29 +2,49 @@
 <html lang="my">
 <head>
     <meta charset="UTF-8">
-    <title>AI Text to Speech</title>
+    <title>AI Text to Speech Pro</title>
     <style>
-        body { font-family: sans-serif; display: flex; justify-content: center; padding: 50px; }
-        .container { width: 100%; max-width: 500px; text-align: center; }
-        textarea { width: 100%; height: 150px; margin-bottom: 10px; }
-        button { padding: 10px 20px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 5px; }
+        body { font-family: sans-serif; display: flex; justify-content: center; padding: 50px; background-color: #f4f4f9; }
+        .container { width: 100%; max-width: 500px; text-align: center; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        textarea { width: 100%; height: 150px; margin-bottom: 15px; padding: 10px; border: 2px solid #ddd; border-radius: 8px; }
+        select { width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 5px; }
+        button { width: 100%; padding: 12px; cursor: pointer; background: #28a745; color: white; border: none; border-radius: 5px; font-size: 16px; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>စာသားမှ အသံသို့</h2>
+    <h2>AI အသံရွေးချယ်မှု</h2>
     <textarea id="textInput" placeholder="ဒီမှာ စာရိုက်ပါ..."></textarea>
-    <br>
+    
+    <select id="voiceSelect"></select>
+    
     <button onclick="speakText()">အသံထွက်မည်</button>
 </div>
 
 <script>
+    const voiceSelect = document.getElementById("voiceSelect");
+    let voices = [];
+
+    function populateVoices() {
+        voices = window.speechSynthesis.getVoices();
+        voiceSelect.innerHTML = '';
+        voices.forEach((voice, i) => {
+            const option = document.createElement('option');
+            option.textContent = `${voice.name} (${voice.lang})`;
+            option.value = i;
+            voiceSelect.appendChild(option);
+        });
+    }
+
+    window.speechSynthesis.onvoiceschanged = populateVoices;
+    populateVoices();
+
     function speakText() {
         const text = document.getElementById("textInput").value;
         if (text !== "") {
             const speech = new SpeechSynthesisUtterance(text);
-            speech.lang = 'my-MM'; 
+            speech.voice = voices[voiceSelect.value];
             window.speechSynthesis.speak(speech);
         } else {
             alert("ကျေးဇူးပြု၍ စာအရင်ရိုက်ထည့်ပေးပါ။");
