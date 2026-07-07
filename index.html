@@ -2,68 +2,42 @@
 <html lang="my">
 <head>
     <meta charset="UTF-8">
-    <title>AI Voice Reader</title>
-    <style>
-        body { font-family: sans-serif; display: flex; justify-content: center; padding: 20px; background-color: #f4f4f9; }
-        .container { width: 100%; max-width: 500px; text-align: center; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        textarea { width: 100%; height: 140px; margin-bottom: 15px; padding: 12px; border: 2px solid #ddd; border-radius: 8px; box-sizing: border-box; }
-        select { width: 100%; padding: 12px; margin-bottom: 20px; border-radius: 8px; border: 2px solid #ddd; }
-        button { width: 100%; padding: 15px; cursor: pointer; background: #28a745; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; }
-        button:disabled { background: #ccc; cursor: not-allowed; }
-    </style>
+    <title>AI Voice to MP3</title>
 </head>
 <body>
-
-<div class="container">
-    <h2>AI Voice Reader</h2>
     <textarea id="textInput" placeholder="စာရိုက်ပါ..."></textarea>
-    <select id="voiceSelect"></select>
-    <button id="speakBtn" onclick="speakText()">အသံထွက်မည်</button>
-</div>
+    <button id="btn">MP3 အဖြစ် ထုတ်ယူမည်</button>
 
-<script>
-    const customVoices = [
-        { name: "အမျိုးသား (အေးဆေး)", rate: 1.0, pitch: 0.8 },
-        { name: "အမျိုးသမီး (ကြည်လင်)", rate: 1.0, pitch: 1.2 },
-        { name: "လူကြီး (ခန့်ညား)", rate: 0.8, pitch: 0.5 },
-        { name: "ကလေး (ချစ်စရာ)", rate: 1.2, pitch: 1.5 }
-    ];
+    <script>
+        const btn = document.getElementById('btn');
+        const textInput = document.getElementById('textInput');
+        const audioCtx = new AudioContext();
 
-    const voiceSelect = document.getElementById("voiceSelect");
-    const speakBtn = document.getElementById("speakBtn");
+        btn.onclick = async () => {
+            const text = textInput.value;
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // အသံကို ဖမ်းယူရန် Destination ဖန်တီး
+            const dest = audioCtx.cr9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8();
+            const recorder = new MediaRecorder(dest.stream);
+            const chunks = [];
 
-    customVoices.forEach((v, i) => {
-        const option = document.createElement('option');
-        option.textContent = v.name;
-        option.value = i;
-        voiceSelect.appendChild(option);
-    });
+            recorder.ondataavailable = e => chunks.push(e.data);
+            recorder.onstop = () => {
+                const blob = new Blob(chunks, { type: 'audio/mp3' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'my-audio.mp3';
+                a.click();
+            };
 
-    function speakText() {
-        const text = document.getElementById("textInput").value;
-        if (!text.trim()) { alert("စာရိုက်ပေးပါ"); return; }
-
-        window.speechSynthesis.cancel();
-        const speech = new SpeechSynthesisUtterance(text);
-        const selected = customVoices[voiceSelect.value];
-        
-        speech.rate = selected.rate;
-        speech.pitch = selected.pitch;
-        speech.lang = "my-MM";
-
-        // ခလုတ်ကို နှိပ်မရအောင်လုပ်ပြီး စာသားပြောင်းခြင်း
-        speakBtn.textContent = "ဒေါင်းလုဒ်ဆွဲနေပါသည်... ခဏစောင့်ပါ";
-        speakBtn.disabled = true;
-
-        // အသံထွက်ပြီးဆုံးချိန်မှာ ပုံမှန်အတိုင်းပြန်ဖြစ်စေခြင်း
-        speech.onend = () => {
-            speakBtn.textContent = "အသံထွက်မည်";
-            speakBtn.disabled = false;
+            recorder.start();
+            window.speechSynthesis.speak(utterance);
+            
+            // အသံပြီးရင် Record ရပ်မယ်
+            utterance.onend = () => recorder.stop();
         };
-
-        window.speechSynthesis.speak(speech);
-    }
-</script>
-
+    </script>
 </body>
 </html>
