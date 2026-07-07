@@ -21,11 +21,10 @@
     
     <select id="voiceSelect"></select>
     
-    <button onclick="speakText()">အသံထွက်မည်</button>
+    <button id="speakBtn">အသံထွက်မည်</button>
 </div>
 
 <script>
-    // ကျွန်တော်တို့ သတ်မှတ်ထားသော အသံအမျိုးအစားများ
     const customVoices = [
         { name: "အမျိုးသား (အေးဆေး)", rate: 1.0, pitch: 0.8 },
         { name: "အမျိုးသမီး (ကြည်လင်)", rate: 1.0, pitch: 1.2 },
@@ -34,8 +33,8 @@
     ];
 
     const voiceSelect = document.getElementById("voiceSelect");
+    const speakBtn = document.getElementById("speakBtn");
 
-    // Dropdown ထဲကို အသံတွေ ထည့်ပေးခြင်း
     customVoices.forEach((v, i) => {
         const option = document.createElement('option');
         option.textContent = v.name;
@@ -43,28 +42,25 @@
         voiceSelect.appendChild(option);
     });
 
-    function speakText() {
+    // ဖုန်း Browser များတွင် အသံထွက်စေရန် ခလုတ်ကို Click ဖြင့် သေချာချိတ်ဆက်ခြင်း
+    speakBtn.addEventListener("click", () => {
         const text = document.getElementById("textInput").value;
         if (!text) {
             alert("ကျေးဇူးပြု၍ စာရိုက်ပေးပါ");
             return;
         }
 
-        // အသံစနစ်ကို ပြန်လည်နှိုးဆွခြင်း (ဖုန်းအတွက် အရေးကြီး)
         window.speechSynthesis.cancel(); 
 
         const speech = new SpeechSynthesisUtterance(text);
-        
-        // ရွေးချယ်ထားသော အသံအလိုက် ချိန်ညှိခြင်း
-        const selectedIndex = voiceSelect.value;
-        const selected = customVoices[selectedIndex];
+        const selected = customVoices[voiceSelect.value];
         
         speech.rate = selected.rate;
         speech.pitch = selected.pitch;
         speech.lang = "my-MM";
         
         window.speechSynthesis.speak(speech);
-    }
+    });
 </script>
 
 </body>
