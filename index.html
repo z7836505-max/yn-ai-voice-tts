@@ -3,14 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Text to Speech</title>
+    <title>AI Text to Speech Pro</title>
     <style>
         body { font-family: sans-serif; display: flex; justify-content: center; padding: 20px; background-color: #f4f4f9; }
         .container { width: 100%; max-width: 500px; text-align: center; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
         textarea { width: 100%; height: 120px; margin-bottom: 15px; padding: 10px; border: 2px solid #ddd; border-radius: 8px; box-sizing: border-box; }
-        select { width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 5px; }
+        select { width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 5px; border: 2px solid #ddd; }
         button { width: 100%; padding: 15px; cursor: pointer; background: #28a745; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; }
-        /* ဖုန်းမှာ ပိုအဆင်ပြေအောင် ထပ်ဖြည့်ထားတဲ့ Style */
         button:active { background: #1e7e34; } 
     </style>
 </head>
@@ -19,32 +18,35 @@
 <div class="container">
     <h2>AI Voice Reader</h2>
     <textarea id="textInput" placeholder="ဒီမှာ စာရိုက်ပါ..."></textarea>
+    
     <select id="voiceSelect"></select>
+    
     <button onclick="speakText()">အသံထွက်မည်</button>
 </div>
 
 <script>
+    // ကျွန်တော်တို့ သတ်မှတ်ထားသော အသံအမျိုးအစားများ
+    const customVoices = [
+        { name: "အမျိုးသား (အေးဆေး)", rate: 1.0, pitch: 0.8 },
+        { name: "အမျိုးသမီး (ကြည်လင်)", rate: 1.0, pitch: 1.2 },
+        { name: "လူကြီး (ခန့်ညား)", rate: 0.8, pitch: 0.5 },
+        { name: "ကလေး (ချစ်စရာ)", rate: 1.2, pitch: 1.5 }
+    ];
+
     const voiceSelect = document.getElementById("voiceSelect");
-    let voices = [];
 
-    function populateVoices() {
-        voices = window.speechSynthesis.getVoices();
-        voiceSelect.innerHTML = '';
-        voices.forEach((voice, i) => {
-            const option = document.createElement('option');
-            option.textContent = `${voice.name} (${voice.lang})`;
-            option.value = i;
-            voiceSelect.appendChild(option);
-        });
-    }
-
-    window.speechSynthesis.onvoiceschanged = populateVoices;
-    populateVoices();
+    // Dropdown ထဲကို အသံတွေ ထည့်ပေးခြင်း
+    customVoices.forEach((v, i) => {
+        const option = document.createElement('option');
+        option.textContent = v.name;
+        option.value = i;
+        voiceSelect.appendChild(option);
+    });
 
     function speakText() {
         const text = document.getElementById("textInput").value;
-        if (text === "") {
-            alert("စာရိုက်ပေးပါ");
+        if (!text) {
+            alert("ကျေးဇူးပြု၍ စာရိုက်ပေးပါ");
             return;
         }
 
@@ -52,9 +54,13 @@
         window.speechSynthesis.cancel(); 
 
         const speech = new SpeechSynthesisUtterance(text);
-        if (voices.length > 0) {
-            speech.voice = voices[voiceSelect.value];
-        }
+        
+        // ရွေးချယ်ထားသော အသံအလိုက် အရှိန်နှင့် အမြင့်အနိမ့် ချိန်ညှိခြင်း
+        const selected = customVoices[voiceSelect.value];
+        speech.rate = selected.rate;
+        speech.pitch = selected.pitch;
+        speech.lang = "my-MM";
+        
         window.speechSynthesis.speak(speech);
     }
 </script>
